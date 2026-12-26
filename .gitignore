@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev/out/
+.DS_Store
+.env*
+*.log
+settings.json
+contacts.json
+history.json
+tracking.json
+letters.json

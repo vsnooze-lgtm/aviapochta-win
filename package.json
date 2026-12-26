@@ -1,0 +1,72 @@
+{
+  "name": "aviapochta-win",
+  "productName": "Авиапочта",
+  "version": "1.1.1",
+  "description": "Авиапочта для Windows: печать адресной наклейки на конверт А4 и отслеживание писем по API Почты России",
+  "main": "main.js",
+  "author": "Aviapochta",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node dev/test-tracking.js && node dev/test-main.js",
+    "dist": "electron-builder --win nsis portable --x64",
+    "pack": "electron-builder --win --dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.aviapochta.win",
+    "executableName": "Aviapochta",
+    "productName": "Авиапочта",
+    "copyright": "Авиапочта",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "tracking.js",
+      "ui/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Aviapochta-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Авиапочта",
+      "installerLanguages": [
+        "ru_RU"
+      ],
+      "language": "1049",
+      "unicode": true,
+      "artifactName": "Aviapochta-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Aviapochta-Portable-${version}.${ext}"
+    }
+  }
+}

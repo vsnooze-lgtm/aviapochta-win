@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+<title>Авиапочта</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      ✈
+    </div>
+    <div>
+      <h1>Авиапочта</h1>
+      <span class="stamp">PAR AVION</span>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" id="tabBtn-label" data-tab="label" role="tab">Наклейка</button>
+    <button class="tab" id="tabBtn-track" data-tab="track" role="tab">Отслеживание писем</button>
+  </nav>
+
+  <div class="top-actions">
+    <span class="version-badge" id="versionBadge"></span>
+  </div>
+</header>
+
+<!-- ======================= НАКЛЕЙКА ======================= -->
+<main class="layout" id="tab-label">
+  <aside class="sidebar">
+    <section class="panel" id="panel-sender">
+      <div class="panel-head">
+        <div class="panel-title">Отправитель</div>
+        <button class="btn btn-add btn-small" data-add="sender">+ Добавить</button>
+      </div>
+      <div class="card-list" id="list-sender"></div>
+    </section>
+
+    <section class="panel" id="panel-recipient">
+      <div class="panel-head">
+        <div class="panel-title">Получатель</div>
+        <button class="btn btn-add btn-small" data-add="recipient">+ Добавить</button>
+      </div>
+      <div class="card-list" id="list-recipient"></div>
+    </section>
+
+    <section class="panel" id="panel-history">
+      <div class="panel-head">
+        <div class="panel-title">История отправок</div>
+        <div class="history-head-actions">
+          <button class="btn btn-ghost btn-small" id="btnExport" title="Экспортировать контакты и историю в JSON">Экспорт…</button>
+          <button class="btn btn-ghost btn-small" id="btnImport" title="Импортировать контакты и историю из JSON">Импорт…</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <div class="history-foot" id="historyFoot" hidden>
+        <button class="btn btn-ghost btn-small" id="btnClearHistory">Очистить историю</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-bar">
+      <div class="stage-title">Лист А4 · 297 × 210 мм</div>
+      <div class="stage-actions">
+        <button class="btn btn-ghost" id="btnSaveSent" title="Сохранить письмо в отправленных, чтобы позже привязать трек-номер">Сохранить в отправленных</button>
+        <button class="btn btn-ghost" id="btnPdf">Сохранить PDF…</button>
+        <button class="btn btn-primary" id="btnPrint">Печать</button>
+      </div>
+    </div>
+    <div class="preview-wrap" id="previewWrap">
+      <div class="sheet-holder" id="sheetHolder">
+        <div class="sheet" id="sheet"></div>
+      </div>
+    </div>
+    <div class="stage-hint" id="labelHint"></div>
+  </section>
+</main>
+
+<!-- ======================= ОТСЛЕЖИВАНИЕ ======================= -->
+<main class="layout" id="tab-track" hidden>
+  <aside class="sidebar">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Токен API Почты России</div>
+      </div>
+      <label class="field-label" for="tokenInput">Токен трекинга</label>
+      <div class="field-row">
+        <input class="input" id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="Вставьте свой токен">
+        <button class="btn btn-ghost btn-small" id="btnTokenToggle" title="Показать / скрыть">👁</button>
+      </div>
+      <div class="field-row" style="margin-top: 8px;">
+        <button class="btn btn-primary btn-small" id="btnSaveToken">Сохранить токен</button>
+        <button class="btn btn-ghost btn-small" id="btnClearToken">Очистить</button>
+      </div>
+      <div class="status-line" id="tokenStatus"></div>
+      <p class="hint-text">
+        Токен выдаётся в личном кабинете «Отправка» (юрлица и ИП):
+        <b>otpravka.pochta.ru → Настройки → Интеграции → API трекинга</b>.
+        Хранится только на этом компьютере (шифруется средствами Windows) и в интернет, кроме сервиса отслеживания, не передаётся.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Добавить отправление</div>
+      </div>
+      <div class="field-row">
+        <input class="input" id="barcodeInput" type="text" autocomplete="off" spellcheck="false" placeholder="Трек-номер">
+        <button class="btn btn-primary btn-small" id="btnAddParcel">Добавить</button>
+      </div>
+      <div class="status-line" id="addError"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title" id="parcelsTitle">Отслеживаемые</div>
+        <button class="btn btn-ghost btn-small" id="btnRefreshAll">Обновить все</button>
+      </div>
+      <div class="sort-row" id="sortRow" hidden>
+        <label class="sort-label" for="sortSelect">Сортировка</label>
+        <select class="input input-small" id="sortSelect" title="Сортировка по дате последнего события или по дате отправки (приёма в отделении связи)">
+          <option value="lastEventNewest">Последнее событие: новые</option>
+          <option value="lastEventOldest">Последнее событие: старые</option>
+          <option value="sentNewest">Дата отправки: новые</option>
+          <option value="sentOldest">Дата отправки: старые</option>
+        </select>
+      </div>
+      <div class="parcel-list" id="parcelList"></div>
+    </section>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-small" id="btnOpenData">Открыть папку данных</button>
+    </div>
+  </aside>
+
+  <section class="stage detail-stage" id="trackDetail">
+    <div class="detail-empty">Выберите отправление в списке слева или добавьте трек-номер.</div>
+  </section>
+</main>
+
+<!-- ======================= ДИАЛОГ КОНТАКТА ======================= -->
+<dialog id="contactDialog">
+  <form method="dialog" id="contactForm">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="contactDialogTitle">Контакт</h2>
+      <div>
+        <label class="field-label" id="contactNameLabel" for="contactName">Кому</label>
+        <input class="input" id="contactName" maxlength="200" autocomplete="off">
+      </div>
+      <div class="field-grid">
+        <div>
+          <label class="field-label" for="contactIndex">Индекс (6 цифр)</label>
+          <input class="input" id="contactIndex" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="например, 101000">
+        </div>
+        <div>
+          <label class="field-label" for="contactCity">Город</label>
+          <input class="input" id="contactCity" maxlength="200" autocomplete="off" placeholder="г. Москва">
+        </div>
+      </div>
+      <div class="city-hint" id="cityHint"></div>
+      <div>
+        <label class="field-label" id="contactStreetLabel" for="contactStreet">Улица, дом</label>
+        <input class="input" id="contactStreet" maxlength="300" autocomplete="off" placeholder="ул. Примерная, д. 1">
+      </div>
+      <div>
+        <label class="field-label" for="contactUnit">Квартира / офис (необязательно)</label>
+        <input class="input" id="contactUnit" maxlength="100" autocomplete="off" placeholder="кв. 1">
+      </div>
+      <div class="status-line status-err" id="contactError"></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="contactCancel">Отмена</button>
+      <button type="submit" class="btn btn-primary" id="contactSave">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ======================= ДИАЛОГ ТРЕК-НОМЕРА ======================= -->
+<dialog id="trackDialog">
+  <form method="dialog" id="trackForm">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="trackTitle">Привязать трек-номер</h2>
+      <div class="track-info" id="trackInfo"></div>
+      <div>
+        <label class="field-label" for="trackBarcode">Трек-номер (РПО)</label>
+        <input class="input mono" id="trackBarcode" maxlength="20" autocomplete="off" spellcheck="false" placeholder="14 цифр или RA123456789RU">
+      </div>
+      <div class="hint-text" id="trackHint"></div>
+      <div class="status-line status-err" id="trackError"></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="trackCancel">Отмена</button>
+      <button type="submit" class="btn btn-primary" id="trackSubmit">Привязать</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script src="label.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
